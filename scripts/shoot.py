@@ -1,5 +1,5 @@
-# Renders docs/screens/*.png from app/index.html with headless Chrome and reports console errors.
-# Usage: python3 scripts/shoot.py [lang]
+# Renders screenshots of app/index.html with headless Chrome and reports console errors.
+# Usage: python3 scripts/shoot.py [lang]   (writes to build/shots-<lang>/)
 import asyncio, pathlib, sys
 from playwright.async_api import async_playwright
 
@@ -8,10 +8,10 @@ APP = (root / 'app' / 'index.html').as_uri()
 lang = sys.argv[1] if len(sys.argv) > 1 else 'en'
 out = root / 'build' / ('shots-' + lang)
 out.mkdir(parents=True, exist_ok=True)
-SHOTS = [('01-signin', 'signin', ''), ('02-register', 'register', ''), ('03-payment', 'payment', ''),
-         ('04-amount', 'amount', ''), ('05-review', 'review', '&amount=50'), ('06-location', 'location', ''),
-         ('07-route', 'route', '&mode=walk'), ('08-qr', 'qr', ''), ('09-code', 'code', '&code=1234'),
-         ('10-receipt', 'receipt', '')]
+SHOTS = [('01-signin', 'signin', ''), ('02-home', 'home', ''), ('03-places', 'places', ''), ('04-place', 'places', '&sheet=4'),
+         ('05-amount', 'amount', '&amount=100'), ('06-review', 'review', '&amount=100'), ('07-pick', 'pick', '&amount=100&q=beach'),
+         ('08-route', 'route', '&pl=4&mode=car&amount=100'), ('09-qr', 'qr', '&pl=4&amount=100'), ('10-code', 'code', '&pl=4&code=1234'),
+         ('11-done', 'done', '&pl=4&amount=100'), ('12-receipts', 'receipts', ''), ('13-rewards', 'rewards', ''), ('14-account', 'account', '')]
 
 async def main():
     async with async_playwright() as p:
@@ -22,7 +22,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e)))
         for name, screen, extra in SHOTS:
             await pg.goto(f'{APP}?bare&lang={lang}&screen={screen}{extra}')
-            await pg.wait_for_timeout(1300)
+            await pg.wait_for_timeout(1500)
             await pg.screenshot(path=str(out / f'{name}.png'))
         await b.close()
         print('shots', len(SHOTS), 'errors', errs)

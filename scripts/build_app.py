@@ -1,18 +1,20 @@
-# Builds app/index.html from src/app.html: inlines the hero image and the demo QR code
+# Builds app/index.html from src/app.html: inlines the photos (as CSS variables) and the demo QR code
 # so the app stays one self-contained file. Run from the repo root: python3 scripts/build_app.py
 import base64, pathlib, segno
 
 root = pathlib.Path(__file__).resolve().parent.parent
 src = (root / 'src' / 'app.html').read_text(encoding='utf-8')
 
-hero = base64.b64encode((root / 'src' / 'hero.webp').read_bytes()).decode()
+photos = ':root{' + ''.join(
+    f'--ph-{p.stem}:url(data:image/webp;base64,{base64.b64encode(p.read_bytes()).decode()});'
+    for p in sorted((root / 'src' / 'photos').glob('*.webp'))) + '}'
 
 # The QR opens the case study, so scanning the demo code never looks like a real transaction.
-qr = segno.make('https://www.wendelfreitas.com/money-rescue/?ref=MR-0305', error='m')
+qr = segno.make('https://www.wendelfreitas.com/money-rescue/?ref=demo', error='m')
 rows = [list(r) for r in qr.matrix]
 path = ''.join(f'M{x} {y}h1v1h-1z' for y, r in enumerate(rows) for x, v in enumerate(r) if v)
 
-out = (src.replace('__HERO__', 'data:image/webp;base64,' + hero)
+out = (src.replace('/*__PHOTOS__*/', photos)
           .replace('__QRN__', str(len(rows)))
           .replace('__QR__', path))
 (root / 'app').mkdir(exist_ok=True)

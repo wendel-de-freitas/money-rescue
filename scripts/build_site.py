@@ -79,19 +79,74 @@ S = [('01-signin', ['Sign in', 'Entrar', 'Entrar'], ['Brand, promise and prefill
      ('09-code', ['Enter the code', 'Ingresa el código', 'Digite o código'], ['A large keypad and six slots. A wrong code explains itself.', 'Un teclado grande y seis espacios. Un código incorrecto se explica solo.', 'Um teclado grande e seis espaços. Um código errado se explica sozinho.']),
      ('10-receipt', ['Receipt', 'Comprobante', 'Comprovante'], ['Amount, location, reference, time and status in one view.', 'Monto, punto, referencia, hora y estado en una sola vista.', 'Valor, local, referência, hora e status em uma só tela.'])]
 
+# --- Version 2: full account app in a Vice City look -------------------------------------------------
+C.update({
+'lede': ['A cash pickup app for Miami, dressed in neon. See what you can withdraw today, search partner stores from Brickell to South Beach, earn cashback, show a QR code and leave with cash in hand. Taken from Figma wireframes to a working prototype.',
+         'Una app de retiro de efectivo para Miami, vestida de neón. Mira cuánto puedes retirar hoy, busca comercios aliados de Brickell a South Beach, gana cashback, muestra un código QR y sal con efectivo en mano. De wireframes en Figma a un prototipo funcional.',
+         'Um app de saque em dinheiro para Miami, vestido de neon. Veja quanto dá para sacar hoje, busque comércios parceiros de Brickell a South Beach, ganhe cashback, mostre um QR Code e saia com dinheiro em mãos. De wireframes no Figma a um protótipo funcional.'],
+'f1': ['Screens', 'Pantallas', 'Telas'], 'f2': ['Partner places to search', 'Lugares aliados para buscar', 'Locais parceiros para buscar'],
+'tp': ['This is the working prototype, not a video. Withdraw from the dashboard, search and favorite places, pick a cashback option, confirm with code 123456 and watch the balance, limits and receipts update. Or jump to a part:',
+       'Este es el prototipo real, no un video. Retira desde el panel, busca y guarda lugares, elige una opción de cashback, confirma con el código 123456 y mira cómo cambian el saldo, los límites y los recibos. O ve directo a una parte:',
+       'Este é o protótipo de verdade, não um vídeo. Saque pelo painel, busque e favorite locais, escolha uma opção de cashback, confirme com o código 123456 e veja saldo, limites e recibos mudarem. Ou vá direto a uma parte:'],
+'j1': ['Dashboard', 'Panel', 'Painel'], 'j1s': ['Balance, today’s limit, favorites and recent receipts', 'Saldo, límite de hoy, favoritos y recibos recientes', 'Saldo, limite de hoje, favoritos e recibos recentes'],
+'j2': ['Search places', 'Buscar lugares', 'Buscar locais'], 'j2s': ['Type “beach”, filter by open now, tap a heart', 'Escribe “beach”, filtra por abierto ahora, toca un corazón', 'Digite “beach”, filtre por aberto agora, toque em um coração'],
+'j3': ['Withdraw', 'Retirar', 'Sacar'], 'j3s': ['Amounts lock when they pass your limit', 'Los montos se bloquean si pasan tu límite', 'Os valores travam quando passam do limite'],
+'j4': ['Route', 'Ruta', 'Rota'], 'j4s': ['Car, walk or transit; the neon route redraws', 'Auto, a pie o transporte; la ruta de neón se redibuja', 'Carro, a pé ou transporte; a rota neon é redesenhada'],
+'j5': ['Cashback', 'Cashback', 'Cashback'], 'j5s': ['Move it to your balance or choose where it goes', 'Pásalo a tu saldo o elige a dónde va', 'Passe para o saldo ou escolha para onde vai'],
+'j6': ['Receipts', 'Recibos', 'Recibos'], 'j6s': ['Filter the history and open a ticket', 'Filtra el historial y abre un comprobante', 'Filtre o histórico e abra um comprovante'],
+'note': ['Demo data · invented partner places · photos from Unsplash · nothing is saved', 'Datos de prueba · lugares aliados inventados · fotos de Unsplash · nada se guarda', 'Dados de teste · locais parceiros fictícios · fotos do Unsplash · nada é salvo'],
+'sh': ['Fourteen screens around one loop: check, choose, pick up, keep the proof.', 'Catorce pantallas alrededor de un ciclo: revisar, elegir, retirar, guardar el comprobante.', 'Catorze telas em torno de um ciclo: conferir, escolher, retirar, guardar o comprovante.'],
+'xh': ['From a São Paulo wireframe to a Vice City product.', 'De un wireframe de São Paulo a un producto Vice City.', 'De um wireframe de São Paulo a um produto Vice City.'],
+'x2': ['The high-fidelity pass settled the components and the four-stage flow. This build moves it to Miami and grows it into a full account: a dashboard with balance and limits, partner search with favorites, cashback, a receipt history and settings, in English, Spanish and Portuguese from one file.',
+       'La alta fidelidad definió los componentes y el flujo de cuatro etapas. Esta versión lo lleva a Miami y lo convierte en una cuenta completa: un panel con saldo y límites, búsqueda de aliados con favoritos, cashback, historial de recibos y ajustes, en inglés, español y portugués desde un solo archivo.',
+       'A alta fidelidade definiu os componentes e o fluxo de quatro etapas. Esta versão leva o app para Miami e o transforma em uma conta completa: um painel com saldo e limites, busca de parceiros com favoritos, cashback, histórico de recibos e ajustes, em inglês, espanhol e português em um único arquivo.'],
+'dh': ['Six choices that keep money clear under all that neon.', 'Seis decisiones que mantienen claro el dinero bajo tanto neón.', 'Seis escolhas que mantêm o dinheiro claro sob tanto neon.'],
+'d1h': ['The limit sits next to the balance', 'El límite va junto al saldo', 'O limite fica ao lado do saldo'], 'd1': ['The dashboard answers “how much can I take out right now” in one card: available balance, today’s limit as a meter and quick amounts that grey out when they no longer fit.', 'El panel responde “cuánto puedo retirar ahora” en una tarjeta: saldo disponible, el límite de hoy como medidor y montos rápidos que se apagan cuando ya no caben.', 'O painel responde “quanto posso sacar agora” em um cartão: saldo disponível, o limite de hoje como medidor e valores rápidos que apagam quando não cabem mais.'],
+'d2h': ['Limits explain themselves', 'Los límites se explican solos', 'Os limites se explicam'], 'd2': ['Per-withdrawal, daily and 30-day limits each have a meter. When an amount is blocked the app says which limit it hit instead of just disabling the button.', 'Los límites por retiro, diario y de 30 días tienen medidor. Cuando un monto se bloquea, la app dice qué límite tocó en vez de solo apagar el botón.', 'Os limites por saque, diário e de 30 dias têm medidor. Quando um valor é bloqueado, o app diz qual limite foi atingido em vez de só desativar o botão.'],
+'d3h': ['Search that forgives', 'Una búsqueda que perdona', 'Uma busca que perdoa'], 'd3': ['One field matches name, street or neighborhood, and chips narrow to favorites, open now or an area. The map and the list filter together.', 'Un solo campo busca por nombre, calle o barrio, y los chips filtran por favoritos, abierto ahora o zona. El mapa y la lista se filtran juntos.', 'Um único campo busca por nome, rua ou bairro, e os chips filtram por favoritos, aberto agora ou região. O mapa e a lista filtram juntos.'],
+'d4h': ['Places show what they can pay', 'Los lugares muestran cuánto pueden pagar', 'Os locais mostram quanto podem pagar'], 'd4': ['Every card carries hours, the most it pays out and the cashback you would earn on this amount, so nobody walks to a counter that cannot help.', 'Cada tarjeta muestra horario, el máximo que entrega y el cashback que ganarías con este monto, para que nadie camine a un mostrador que no puede ayudar.', 'Cada cartão mostra horário, o máximo que paga e o cashback que você ganharia com este valor, para ninguém ir até um balcão que não pode ajudar.'],
+'d5h': ['Cashback is a choice, not a surprise', 'El cashback es una elección, no una sorpresa', 'Cashback é escolha, não surpresa'], 'd5': ['Before confirming you choose where it goes: your balance, cash at the next pickup or a beach cleanup. The receipt records the choice.', 'Antes de confirmar eliges a dónde va: tu saldo, efectivo en el próximo retiro o una limpieza de playa. El comprobante guarda la elección.', 'Antes de confirmar você escolhe para onde vai: seu saldo, dinheiro no próximo saque ou uma limpeza de praia. O comprovante registra a escolha.'],
+'d6h': ['Receipts are tickets', 'Los recibos son boletos', 'Recibos são bilhetes'], 'd6': ['Each withdrawal becomes a ticket with the place photo, amount, fee, cashback and time, and a button to repeat it at the same counter.', 'Cada retiro se vuelve un boleto con la foto del lugar, monto, comisión, cashback y hora, y un botón para repetirlo en el mismo mostrador.', 'Cada saque vira um bilhete com a foto do local, valor, taxa, cashback e hora, e um botão para repetir no mesmo balcão.'],
+'yh': ['Night purple, sunset pink, ocean cyan.', 'Morado nocturno, rosa atardecer, cian océano.', 'Roxo noturno, rosa pôr do sol, ciano oceano.'],
+'y1': ['The look comes from Miami after dark: Ocean Drive neon, a striped sun, palm silhouettes. Pink-to-orange marks every action, cyan marks money coming back to you, and photographs of Brickell and South Beach stand in for the neighborhoods.',
+       'El estilo viene de Miami de noche: el neón de Ocean Drive, un sol a rayas, siluetas de palmeras. El rosa a naranja marca cada acción, el cian marca el dinero que vuelve a ti, y fotos de Brickell y South Beach representan los barrios.',
+       'O visual vem de Miami à noite: o neon da Ocean Drive, um sol listrado, silhuetas de palmeiras. O rosa ao laranja marca cada ação, o ciano marca o dinheiro que volta para você, e fotos de Brickell e South Beach representam os bairros.'],
+'y2': ['Type is Outfit for the interface with a Yellowtail script for the sign. Targets are 42 pixels or larger, numbers use tabular figures, and the app works with a keyboard and respects reduced motion.',
+       'La tipografía es Outfit para la interfaz con una script Yellowtail para el letrero. Los objetivos táctiles miden 42 píxeles o más, los números usan cifras tabulares, y la app funciona con teclado y respeta el movimiento reducido.',
+       'A tipografia é Outfit na interface com a script Yellowtail no letreiro. Os alvos de toque têm 42 pixels ou mais, os números usam algarismos tabulares, e o app funciona com teclado e respeita movimento reduzido.'],
+'r1': ['I defined the flow, drew the wireframes and the high-fidelity screens in Figma, and directed the Miami adaptation and the Vice City restyle. The prototype was written with Claude as a single HTML file with no framework. Photos are from Unsplash.',
+       'Definí el flujo, dibujé los wireframes y las pantallas de alta fidelidad en Figma, y dirigí la adaptación a Miami y el rediseño Vice City. El prototipo se escribió con Claude como un solo archivo HTML, sin framework. Las fotos son de Unsplash.',
+       'Defini o fluxo, desenhei os wireframes e as telas de alta fidelidade no Figma, e dirigi a adaptação para Miami e o redesenho Vice City. O protótipo foi escrito com Claude como um único arquivo HTML, sem framework. As fotos são do Unsplash.'],
+})
+S = [('01-signin', ['Sign in', 'Entrar', 'Entrar'], ['A neon sign over the Miami skyline, with demo details prefilled.', 'Un letrero de neón sobre el skyline de Miami, con datos de prueba listos.', 'Um letreiro neon sobre o skyline de Miami, com dados de teste preenchidos.']),
+     ('02-home', ['Dashboard', 'Panel', 'Painel'], ['Balance, today’s limit, quick amounts, cashback, favorites and recent receipts.', 'Saldo, límite de hoy, montos rápidos, cashback, favoritos y recibos recientes.', 'Saldo, limite de hoje, valores rápidos, cashback, favoritos e recibos recentes.']),
+     ('03-places', ['Places', 'Lugares', 'Locais'], ['Search, filter chips, a neon map and partner cards with hours and cashback.', 'Búsqueda, chips de filtro, un mapa de neón y tarjetas con horario y cashback.', 'Busca, chips de filtro, um mapa neon e cartões com horário e cashback.']),
+     ('04-place', ['Place details', 'Detalle del lugar', 'Detalhe do local'], ['Hours, distance, cash on hand and cashback, with one button to withdraw there.', 'Horario, distancia, efectivo disponible y cashback, con un botón para retirar ahí.', 'Horário, distância, dinheiro disponível e cashback, com um botão para sacar ali.']),
+     ('05-amount', ['Amount', 'Monto', 'Valor'], ['Four presets, a stepper for other amounts and a clear reason when one is blocked.', 'Cuatro montos, un selector para otros y una razón clara cuando uno se bloquea.', 'Quatro valores, um seletor para outros e um motivo claro quando um é bloqueado.']),
+     ('06-review', ['Review and cashback', 'Revisión y cashback', 'Revisão e cashback'], ['Swipe the amount, then choose where the cashback goes.', 'Desliza el monto y elige a dónde va el cashback.', 'Arraste o valor e escolha para onde vai o cashback.']),
+     ('07-pick', ['Pick a place', 'Elegir lugar', 'Escolher local'], ['The same search inside the flow, now showing cashback in dollars for this amount.', 'La misma búsqueda dentro del flujo, ahora con el cashback en dólares para este monto.', 'A mesma busca dentro do fluxo, agora com o cashback em dólares para este valor.']),
+     ('08-route', ['Route', 'Ruta', 'Rota'], ['A glowing route across the causeway with time by car, on foot or by transit.', 'Una ruta brillante por el puente con el tiempo en auto, a pie o en transporte.', 'Uma rota brilhante pela ponte com o tempo de carro, a pé ou de transporte.']),
+     ('09-qr', ['QR code', 'Código QR', 'QR Code'], ['The code refreshes on a timer; amount, place and cashback sit below it.', 'El código se renueva con un temporizador; monto, lugar y cashback van debajo.', 'O código renova com um temporizador; valor, local e cashback ficam abaixo.']),
+     ('10-code', ['Confirmation', 'Confirmación', 'Confirmação'], ['Six slots and a large keypad. A wrong code explains itself.', 'Seis espacios y un teclado grande. Un código incorrecto se explica solo.', 'Seis espaços e um teclado grande. Um código errado se explica sozinho.']),
+     ('11-done', ['Cash in hand', 'Efectivo en mano', 'Dinheiro em mãos'], ['The ticket shows amount, place, time, fee and cashback earned.', 'El boleto muestra monto, lugar, hora, comisión y cashback ganado.', 'O bilhete mostra valor, local, hora, taxa e cashback ganho.']),
+     ('12-receipts', ['Receipts', 'Recibos', 'Recibos'], ['Thirty-day totals, filters and every withdrawal grouped by day.', 'Totales de 30 días, filtros y cada retiro agrupado por día.', 'Totais de 30 dias, filtros e cada saque agrupado por dia.']),
+     ('13-rewards', ['Cashback', 'Cashback', 'Cashback'], ['Balance ready to use, where new cashback goes, boosted places and tier progress.', 'Saldo listo para usar, a dónde va el cashback nuevo, lugares destacados y nivel.', 'Saldo pronto para usar, para onde vai o cashback novo, locais em destaque e nível.']),
+     ('14-account', ['Account', 'Cuenta', 'Conta'], ['Card on file, three limits with meters, language, security and favorites.', 'Tarjeta registrada, tres límites con medidor, idioma, seguridad y favoritos.', 'Cartão cadastrado, três limites com medidor, idioma, segurança e favoritos.'])]
+JUMPS = ['home', 'places', 'amount', 'route', 'rewards', 'receipts']
+SW = [('#0F0724', '#0F0724'), ('#1A0F3A', '#1A0F3A'), ('linear-gradient(135deg,#FF2E97,#FF8A3D)', 'Pink → Orange'), ('#1BE7FF', '#1BE7FF'), ('#8B5CFF', '#8B5CFF'), ('#FFD23F', '#FFD23F')]
+
 e = lambda k: html.escape(C[k][0], quote=False)
 k = lambda key, tag='span', cls='', extra='': f'<{tag}{(" class=" + chr(34) + cls + chr(34)) if cls else ""} data-k="{key}"{extra}>{e(key)}</{tag}>'
 jump = ''.join(f'<button data-go="{g}"><span class="n">{i:02d}</span><span><b data-k="j{i}">{e("j%d" % i)}</b><small data-k="j{i}s">{e("j%ds" % i)}</small></span></button>'
-               for i, g in enumerate(['signin', 'amount', 'location', 'route', 'qr', 'code'], 1))
+               for i, g in enumerate(JUMPS, 1))
 thumbs = ''.join(f'<button class="th{" on" if i == 0 else ""}" data-i="{i}"><img src="{R}thumbs/{n}.jpg" alt="" loading="lazy"><span>{i + 1:02d}</span></button>' for i, (n, _, _) in enumerate(S))
 decisions = ''.join(f'<div><span class="num">{i:02d}</span><h3 data-k="d{i}h">{e("d%dh" % i)}</h3><p data-k="d{i}">{e("d%d" % i)}</p></div>' for i in range(1, 7))
-SW = [('#FFFFFF', '#FFFFFF'), ('#0D1D3D', '#0D1D3D'), ('#194DED', '#194DED'), ('#73D3FF', '#73D3FF'), ('#FF7776', '#FF7776'), ('#F3F7FC', '#F3F7FC')]
 sw = ''.join(f'<div><i style="background:{c}"></i><span>{n}</span></div>' for c, n in SW)
 
 page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e('title')}</title>
-<meta name="description" content="Money Rescue is a cash pickup app concept for Miami: choose an amount, find a partner store in Brickell, show a QR code and confirm. Wireframes, design and a working prototype.">
-<meta property="og:title" content="Money Rescue — Cash pickup app case study"><meta property="og:description" content="Cash in hand from a partner store in Brickell: amount, map, QR code, confirmation and receipt in ten screens."><meta property="og:image" content="{R}cover.jpg">
+<meta name="description" content="Money Rescue is a cash pickup app concept for Miami in a Vice City look: balance and limits, partner search with favorites, cashback, QR pickup and receipts. Wireframes, design and a working prototype.">
+<meta property="og:title" content="Money Rescue — Cash pickup app case study"><meta property="og:description" content="Cash in hand from partner stores between Brickell and South Beach: dashboard, limits, search, cashback, QR pickup and receipts."><meta property="og:image" content="{R}cover.jpg">
 <link rel="canonical" href="https://www.wendelfreitas.com/money-rescue/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -118,19 +173,19 @@ h2{{font:700 clamp(26px,3.6vw,38px)/1.1 Syne,sans-serif;letter-spacing:-.02em;ma
 section{{padding:64px 0;border-top:1px solid var(--line)}}
 .two{{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}}.two p{{margin:0 0 16px;color:#c9c9c3}}
 .play{{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:56px;align-items:center}}
-.device{{width:410px;height:864px;border-radius:52px;background:#0B1730;padding:10px;box-shadow:0 0 0 1px #2A4273,0 40px 120px rgba(25,77,237,.22)}}
-.device iframe{{width:390px;height:844px;border:0;border-radius:44px;display:block;background:#fff}}
+.device{{width:410px;height:864px;border-radius:52px;background:#090314;padding:10px;box-shadow:0 0 0 1px #4A2C8F,0 40px 120px rgba(255,46,151,.25)}}
+.device iframe{{width:390px;height:844px;border:0;border-radius:44px;display:block;background:#0F0724}}
 .jump{{display:flex;flex-direction:column;gap:8px;margin-top:22px}}
 .jump button{{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);transition:.15s}}
 .jump button:hover,.jump button.on{{border-color:var(--lime)}}.jump b{{font:700 15px Syne,sans-serif;display:block}}.jump small{{color:var(--mute);font-size:13.5px}}
 .jump .n{{font:500 12px 'JetBrains Mono',monospace;color:var(--lime);min-width:22px}}
 .note{{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:16px}}
 .gal{{display:grid;grid-template-columns:360px minmax(0,1fr);gap:48px;align-items:start;margin-top:28px}}
-.stage img{{width:100%;display:block;border-radius:34px;border:1px solid #2a2a2a;aspect-ratio:390/844;object-fit:cover;background:#fff}}
+.stage img{{width:100%;display:block;border-radius:34px;border:1px solid #2a2a2a;aspect-ratio:390/844;object-fit:cover;background:#0F0724}}
 .cap b{{font:800 30px Syne,sans-serif;display:block;letter-spacing:-.02em;margin-bottom:6px}}.cap p{{color:#c9c9c3;margin:0 0 26px;max-width:520px;min-height:54px}}
 .cap .ctr{{font:500 12px 'JetBrains Mono',monospace;color:var(--lime);letter-spacing:.12em}}
-.thumbs{{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}
-.th{{background:none;border:0;padding:0;text-align:left}}.th img{{width:100%;display:block;border-radius:12px;border:2px solid #222;aspect-ratio:240/519;object-fit:cover;transition:.15s;opacity:.6;background:#fff}}
+.thumbs{{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}}
+.th{{background:none;border:0;padding:0;text-align:left}}.th img{{width:100%;display:block;border-radius:12px;border:2px solid #222;aspect-ratio:240/519;object-fit:cover;transition:.15s;opacity:.6;background:#0F0724}}
 .th span{{display:block;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--mute);margin-top:6px}}
 .th:hover img{{opacity:1}}.th.on img{{border-color:var(--lime);opacity:1}}.th.on span{{color:var(--ink)}}
 .arrows{{display:flex;gap:8px;margin-bottom:22px}}.arrows button{{width:44px;height:44px;border-radius:50%;border:1px solid #3a3a3a;background:none;font-size:18px}}.arrows button:hover{{border-color:var(--lime);color:var(--lime)}}
@@ -153,8 +208,8 @@ footer{{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--mute);f
 <h1>Money <em>Rescue</em></h1>
 <p class="lede" data-k="lede">{e('lede')}</p>
 <div class="btns"><a class="btn p" href="#try" data-k="b1">{e('b1')}</a><a class="btn" href="/money-rescue/app/" target="_blank" rel="noopener" data-k="b2">{e('b2')}</a><a class="btn" href="https://github.com/wendel-crypto/money-rescue" target="_blank" rel="noopener" data-k="b3">{e('b3')}</a></div>
-<div class="cover"><img src="{R}cover.jpg" alt="Money Rescue sign-in, amount review, route and QR code screens" width="1600" height="1000"></div>
-<div class="facts"><div><b>10</b>{k('f1')}</div><div><b>3</b>{k('f2')}</div><div><b>3</b>{k('f3')}</div><div><b>1</b>{k('f4')}</div></div>
+<div class="cover"><img src="{R}cover.jpg" alt="Money Rescue dashboard, place details, route and cashback screens" width="1600" height="1000"></div>
+<div class="facts"><div><b>14</b>{k('f1')}</div><div><b>7</b>{k('f2')}</div><div><b>3</b>{k('f3')}</div><div><b>1</b>{k('f4')}</div></div>
 </div>
 <section><div class="wrap two"><div>{k('pe','p','eyebrow')}{k('ph','h2')}</div><div>{k('p1','p')}{k('p2','p')}{k('p3','p')}</div></div></section>
 
@@ -170,7 +225,7 @@ footer{{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--mute);f
 <section><div class="wrap">{k('se','p','eyebrow')}{k('sh','h2')}
 <div class="gal"><div class="stage"><img id="stageImg" src="{R}screens/{S[0][0]}.jpg" alt=""></div>
 <div><div class="arrows"><button id="prev" aria-label="Previous screen">←</button><button id="next" aria-label="Next screen">→</button></div>
-<div class="cap"><span class="ctr" id="ctr">01 / 10</span><b id="capT"></b><p id="capP"></p></div>
+<div class="cap"><span class="ctr" id="ctr">01 / 14</span><b id="capT"></b><p id="capP"></p></div>
 <div class="thumbs" id="thumbs">{thumbs}</div></div></div></div></section>
 
 <section><div class="wrap two"><div>{k('xe','p','eyebrow')}{k('xh','h2')}</div><div>{k('x1','p')}{k('x2','p')}
@@ -181,7 +236,7 @@ footer{{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--mute);f
 <section><div class="wrap two"><div>{k('ye','p','eyebrow')}{k('yh','h2')}</div><div>{k('y1','p')}<div class="sw">{sw}</div>{k('y2','p')}</div></div></section>
 
 <section><div class="wrap two"><div>{k('re','p','eyebrow')}{k('rh','h2')}</div><div>{k('r1','p')}{k('r2','p')}
-<div class="tags" style="margin-top:22px"><span>Product concept</span><span>UX / UI</span><span>Figma</span><span>Prototyping</span><span>HTML · CSS · JS</span><span>EN · ES · PT</span><span>Claude</span></div></div></div></section>
+<div class="tags" style="margin-top:22px"><span>Product concept</span><span>UX / UI</span><span>Figma</span><span>Fintech</span><span>Prototyping</span><span>HTML · CSS · JS</span><span>EN · ES · PT</span><span>Claude</span></div></div></div></section>
 
 <section><div class="wrap" style="text-align:center">{k('fh','h2')}<p style="color:var(--mute);max-width:540px;margin:0 auto 24px" data-k="fp">{e('fp')}</p><a class="btn p" href="/contact" data-k="fb">{e('fb')}</a></div></section>
 </main>
