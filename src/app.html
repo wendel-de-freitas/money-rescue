@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Money Rescue · Cash pickup in Miami (demo)</title>
+<meta name="description" content="Interactive prototype of Money Rescue, a cash pickup app for Miami: choose an amount, find a partner location in Brickell, show a QR code and confirm. Demo data only.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#101E36;--mut:#52647C;--blue:#194DED;--blue-d:#123BC0;--line:#DCE5F0;--soft:#F3F7FC;--tint:#E8F0FF;
+  --navy:#0D1D3D;--cyan:#73D3FF;--coral:#FF7776;--ok:#087044;--ok-bg:#DFF7EB;--err:#A83D43;
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fff}
+body{color:var(--ink);font:400 16px/1.3 'Source Sans 3','Source Sans Pro',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Phone: fills the screen on a phone; sits in a frame on wide screens */
+.phone{position:fixed;inset:0;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.status,.home{display:none}
+@media(min-width:560px){
+  body:not(.embed):not(.bare){display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 620px at 72% 0,#1D469B 0,#09162F 62%)}
+  body:not(.embed):not(.bare) .phone{position:relative;inset:auto;width:390px;height:min(844px,calc(100vh - 32px));border-radius:48px;box-shadow:0 0 0 10px #0B1730,0 0 0 11px #2A4273,0 50px 120px rgba(0,0,0,.55)}
+  body:not(.embed):not(.bare) .status{display:flex}
+  body:not(.embed):not(.bare) .home{display:block}
+}
+body.bare .status{display:flex}body.bare .home{display:block}
+.status{height:44px;flex:none;justify-content:space-between;align-items:center;padding:6px 27px 0;font-weight:600;font-size:16px}
+.status svg{width:66px;height:13px}
+.home{flex:none;height:31px;position:relative}.home::after{content:"";position:absolute;left:50%;bottom:9px;width:130px;height:5px;margin-left:-65px;border-radius:3px;background:var(--ink)}
+
+.view{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:var(--safe-t)}
+.view.fwd{animation:fwd .26s cubic-bezier(.2,.8,.2,1)}.view.bck{animation:bck .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes fwd{from{opacity:0;transform:translateX(22px)}}@keyframes bck{from{opacity:0;transform:translateX(-22px)}}
+
+/* Top bar and progress */
+.bar{flex:none;display:flex;align-items:center;gap:13px;padding:12px 24px 0;height:68px}
+.back{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+.back:active{background:var(--soft)}
+.bar h2{margin:0;font-size:20px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang{height:32px;padding:0 10px;border-radius:99px;border:1px solid var(--line);display:flex;align-items:center;gap:5px;font-weight:700;font-size:13px;color:var(--mut)}
+.lang svg{width:15px;height:15px}
+.prog{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:7px 24px 0}
+.prog i{height:4px;border-radius:2px;background:var(--line)}.prog i.on{background:var(--blue)}
+
+.body{flex:1;min-height:0;overflow-y:auto;padding:0 24px 12px;scrollbar-width:none}.body::-webkit-scrollbar{display:none}
+h1{font-size:36px;line-height:1.08;font-weight:700;letter-spacing:-.01em;margin:30px 0 10px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 22px;font-size:16px;line-height:1.35}
+.sec{font-size:17px;font-weight:700;margin:26px 0 12px}
+.foot{flex:none;padding:10px 24px calc(22px + var(--safe-b))}
+.btn{display:block;width:100%;height:54px;border-radius:16px;background:var(--blue);color:#fff;font-weight:600;font-size:17px;transition:background .15s,transform .1s}
+.btn:hover{background:var(--blue-d)}.btn:active{transform:scale(.985)}
+.btn[disabled]{background:#C3CEE0;cursor:not-allowed}
+.link{display:block;width:100%;height:42px;color:var(--blue);font-weight:600}
+
+/* Fields and panels */
+.field{display:block;border:1px solid var(--line);border-radius:14px;padding:11px 14px 9px;margin-bottom:14px;background:#fff}
+.field:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(25,77,237,.14)}
+.field span{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+.field input{display:block;width:100%;border:0;outline:0;background:none;padding:4px 0 0;font-size:16px;font-weight:600}
+.field.bad{border-color:var(--err)}
+.note{display:flex;gap:12px;align-items:flex-start;background:var(--tint);border-radius:14px;padding:18px 15px;font-size:15px;line-height:1.3;margin-top:18px}
+.note svg{color:var(--blue);margin-top:-1px}
+.fine{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:15px;margin-top:22px}.fine svg{width:18px;height:18px}
+
+/* Sign in */
+.brand{display:flex;align-items:center;gap:10px;padding:13px 24px 0;flex:none}
+.brand .mk{width:40px;height:40px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.brand b{font-size:23px;font-weight:700;flex:1}
+.pill{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--blue);background:var(--tint);border-radius:99px;padding:7px 13px}
+.hero{position:relative;height:272px;border-radius:25px;overflow:hidden;margin-top:19px;color:#fff;background:linear-gradient(90deg,#09162F,#142D64 70%,#1D469B)}
+.hero .ring{position:absolute;border-radius:50%;border:1px solid rgba(115,211,255,.22)}
+.hero img{position:absolute;right:8px;top:5px;width:163px;height:auto}
+.hero .dot{position:absolute;border-radius:50%;background:var(--cyan)}
+.hero small{position:absolute;left:23px;top:25px;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--cyan)}
+.hero strong{position:absolute;left:22px;right:20px;bottom:47px;font-size:48px;line-height:.94;font-weight:700;letter-spacing:-.015em}
+.hero p{position:absolute;left:23px;bottom:27px;margin:0;font-size:13px;color:#C7DEFF}
+.signin h1{font-size:31px;margin:28px 0 6px}
+.langs{display:flex;justify-content:center;gap:4px;padding-top:2px}
+.langs button{padding:8px 10px;font-size:14px;font-weight:600;color:var(--mut);border-radius:8px}
+.langs button[aria-pressed=true]{color:var(--ink);background:var(--soft)}
+
+/* Card */
+.card{position:relative;height:179px;border-radius:25px;overflow:hidden;color:#fff;padding:23px;background:linear-gradient(90deg,#101F3D,#18356D 70%,#2863DF)}
+.card svg.i{width:24px;height:24px;color:var(--cyan)}
+.card .t{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--cyan);margin-top:9px}
+.card .n{font-size:26px;font-weight:600;letter-spacing:.06em;margin-top:5px;white-space:nowrap}
+.card .h{font-size:16px;font-weight:600;color:#DCEAFF;position:absolute;left:23px;bottom:25px}
+.card .c{position:absolute;top:19px;width:31px;height:31px;border-radius:50%}
+.card .c1{right:36px;background:var(--cyan)}.card .c2{right:19px;border:1.5px solid rgba(255,255,255,.75)}
+
+/* Amounts */
+.sum{display:flex;gap:15px;align-items:center;background:var(--navy);color:#fff;border-radius:25px;padding:23px 15px}
+.sum .ic{width:50px;height:50px;border-radius:14px;background:#234270;color:var(--cyan);display:grid;place-items:center;flex:none}
+.sum b{display:block;font-size:18px}.sum span{font-size:14px;color:#C5D8F3}
+.amt{display:flex;align-items:center;width:100%;gap:17px;border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:12px;text-align:left;background:#fff;transition:border-color .15s,background .15s}
+.amt:hover{border-color:#B8C7DC;background:#FBFCFE}
+.amt .v{width:79px;height:64px;border-radius:14px;display:grid;place-items:center;font-size:21px;font-weight:700;flex:none}
+.amt .d{flex:1;font-size:18px;font-weight:600}.amt svg{color:var(--mut);margin-right:8px;width:20px;height:20px}
+.v20{background:#FFE9E7;color:#A83D43}.v50{background:#E7EEFF;color:#194DED}.v100{background:#E7EDF6;color:#193761}
+
+/* Review */
+.rev{position:relative;height:250px;border-radius:25px;overflow:hidden;text-align:center;touch-action:pan-y;transition:background .25s,color .25s;user-select:none}
+.rev.a20{background:var(--coral);color:var(--navy)}.rev.a50{background:#2A60F5;color:#fff}.rev.a100{background:var(--navy);color:#fff}
+.rev .ring{position:absolute;border-radius:50%;border:1px solid currentColor;opacity:.22}
+.rev small{display:block;margin-top:35px;font-size:12px;font-weight:700;letter-spacing:.14em;opacity:.8}
+.rev strong{display:block;font-size:59px;line-height:1;font-weight:700;margin-top:30px;font-variant-numeric:tabular-nums}
+.rev strong.pop{animation:pop .22s ease}@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.rev em{display:block;font-style:normal;font-size:17px;font-weight:600;margin-top:11px;opacity:.85}
+.rev .dots{position:absolute;left:0;right:0;bottom:39px;display:flex;justify-content:center;gap:8px}
+.rev .dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.35}.rev .dots i.on{opacity:1}
+.rev .ar{position:absolute;top:100px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;color:inherit}
+.rev .ar:active{background:rgba(255,255,255,.38)}.rev .ar.l{left:11px}.rev .ar.r{right:11px}
+.panel{display:flex;gap:11px;border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:19px 16px;margin-top:44px}
+.panel svg{color:var(--blue)}.panel b{display:block;font-size:17px;margin-bottom:5px}.panel span{font-size:14px;color:var(--mut)}
+
+/* Map */
+.map{position:relative;height:274px;border-radius:25px;overflow:hidden;border:1px solid var(--line);background:#EEF2F7}
+.map svg.m{display:block;width:100%;height:100%}
+.map .tag{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.94);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;letter-spacing:.06em}
+.map .pinb{cursor:pointer}.map .pinb:focus-visible{outline:none}.map .pinb:focus-visible .halo{stroke:var(--cyan);stroke-width:3}
+.map text{font:600 7.5px 'Source Sans 3',sans-serif;fill:#7C8CA3;letter-spacing:.04em}.map text.w{fill:#5E96B8;font-style:italic}
+.route{fill:none;stroke:var(--blue);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s .1s ease forwards}
+.route.car{stroke-width:5.5}.route.mover{stroke:#0B8FBF}
+@keyframes draw{to{stroke-dashoffset:0}}
+.row{display:flex;align-items:center;gap:13px;width:100%;border:1px solid var(--line);border-radius:18px;padding:13px 14px;margin-top:14px;text-align:left;background:#fff}
+.row .ic{width:42px;height:42px;border-radius:12px;background:var(--tint);color:var(--blue);display:grid;place-items:center;flex:none}
+.row b{display:block;font-size:17px;font-weight:600}.row span{font-size:14px;color:var(--mut)}.row .g{flex:1;min-width:0}
+.row>svg:last-child{color:var(--mut);width:20px;height:20px}
+.row.val{background:var(--soft);padding:17px 14px}.row.val svg{color:var(--blue)}.row.val span{flex:1;font-size:16px;font-weight:600}.row.val strong{font-size:20px}
+.hint{font-size:14px;color:var(--mut);margin:10px 2px 0}
+.time{display:flex;gap:11px;align-items:center;background:var(--tint);border-radius:14px;padding:15px 14px;font-size:18px;font-weight:700}
+.time svg{color:var(--blue);width:20px;height:20px}.time b{white-space:nowrap}.time span{font-weight:400;font-size:15px;color:var(--mut);margin-left:auto}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.modes button{border:1px solid var(--line);border-radius:14px;padding:9px 4px 10px;text-align:center;background:#fff}
+.modes button svg{color:var(--blue);width:18px;height:18px;display:block;margin:0 auto 3px}
+.modes b{display:block;font-size:13px}.modes span{font-size:12px;color:var(--mut)}
+.modes button[aria-pressed=true]{border-color:var(--blue);background:var(--tint);box-shadow:inset 0 0 0 1px var(--blue)}
+
+/* QR and code */
+.qr{background:var(--navy);border-radius:25px;padding:31px 0 22px;text-align:center;margin-top:24px}
+.qr .box{width:184px;height:184px;background:#fff;margin:0 auto;padding:14px}.qr .box svg{display:block;width:100%;height:100%}
+.qr b{display:block;margin-top:15px;font-size:14px;letter-spacing:.14em;color:var(--cyan)}
+.qr span{display:block;font-size:14px;color:#C5D8F3;margin-top:3px;font-variant-numeric:tabular-nums}
+.at{display:flex;gap:8px;align-items:center;font-weight:600;margin-top:26px}.at svg{color:var(--blue);width:20px;height:20px}
+.codef{display:flex;justify-content:center;gap:7px;height:68px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding-top:13px}
+.codef i{width:17px;height:42px;border-bottom:2px solid #B7C4D8;font-style:normal;font-size:26px;font-weight:600;text-align:center;line-height:34px}
+.codef i.f{border-color:var(--ink)}.codef i.cur{border-color:var(--blue)}
+.codef.bad{border-color:var(--err);animation:shake .32s}.codef.good{border-color:var(--ok);background:var(--ok-bg)}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.msg{font-size:15px;font-weight:600;color:var(--blue);margin:14px 1px 26px;min-height:20px}.msg.bad{color:var(--err)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 12px}
+.keys button{height:46px;border:1px solid var(--line);border-radius:12px;font-size:21px;font-weight:600;background:#fff}
+.keys button:active{background:var(--tint);border-color:var(--blue)}
+.keys .clr{font-size:15px;color:var(--mut)}.keys .sp{visibility:hidden}
+
+/* Receipt */
+.okc{width:46px;height:46px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin-top:24px;animation:okc .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes okc{from{transform:scale(.3);opacity:0}}
+.okc+h1{margin-top:17px}
+.total{background:var(--navy);color:#fff;border-radius:25px;text-align:center;padding:31px 0 26px}
+.total strong{display:block;font-size:57px;line-height:1.1;font-weight:700}.total small{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--cyan)}
+.det{border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:4px 16px;margin-top:28px}
+.det div{display:flex;justify-content:space-between;gap:16px;padding:15px 0;font-size:15px}
+.det div+div{border-top:1px solid var(--line)}.det span{color:var(--mut)}.det b{font-weight:600;text-align:right}
+
+@media(max-height:700px){h1{font-size:30px;margin-top:20px}.hero{height:220px}.hero img{width:130px}.hero strong{font-size:40px}.rev{height:216px}.rev strong{margin-top:20px}.rev .ar{top:84px}.rev .dots{bottom:26px}.panel{margin-top:22px}.map{height:226px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.route{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 66 13"><path fill="#10223E" d="M0 9h3v3H0zM5 6h3v6H5zM10 3h3v9h-3zM15 0h3v12h-3zM41 2h20v9H41zM63 4h2v5h-2z"/><path fill="none" stroke="#10223E" stroke-width="1.6" stroke-linecap="round" d="M24 5a8 8 0 0 1 12 0M26 8a5 5 0 0 1 8 0M28 10a3 3 0 0 1 4 0"/></svg></div>
+  <main class="view" id="view"></main>
+  <div class="home" aria-hidden="true"></div>
+</div>
+<script>
+/* Money Rescue · Miami. One file, no framework. All data is sample data; nothing is saved or sent. */
+const I={
+back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',next:'<path d="M9 6l6 6-6 6"/>',prev:'<path d="M15 6l-6 6 6 6"/>',
+wallet:'<path d="M3 7.5V7a2 2 0 0 1 2-2h13v4M3 7.5h16a2 2 0 0 1 2 2V12M3 7.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2M21 12h-4a2 2 0 0 0 0 4h4z"/>',
+shield:'<path d="M12 21s7-3.5 7-9V5l-7-3-7 3v7c0 5.5 7 9 7 9z"/><path d="M9 11.500l2 2 4-4"/>',
+card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+store:'<path d="M4 13v7h16v-7M9 20v-5h6v5M3 9l2-5h14l2 5v1.500a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-3 0z"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+car:'<path d="M3 13l2-5.500h14L21 13v6h-3v-2H6v2H3zM3 13h18M7 15.500h.01M17 15.500h.01"/>',
+walk:'<circle cx="13" cy="4.5" r="1.5"/><path d="M8 21l3-5 2-6M8 12l3-4 3-1 3 4 3 1M13 14l3 3 1 4"/>',
+train:'<rect x="5" y="3" width="14" height="14" rx="2"/><path d="M5 10h14M9 14h.01M15 14h.01M9 17l-2 4M15 17l2 4"/>',
+check:'<path d="M5 12.500l4.5 4.500L19 7"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>'};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+
+const L={
+en:{code:'EN',demo:'DEMO',tag:'CASH PICKUP · MIAMI',hero:'Cash in<br>hand.',heroS:'Find a partner location near you.',
+ siT:'Sign in to your account',siS:'Explore cash pickup with the demo details.',email:'Email',pass:'Password',enter:'Enter the demo',create:'Create account',
+ rgN:'Create account',rgT:'Create your account',rgS:'Check the sample details to continue.',name:'Full name',phone:'Mobile',rgNote:'Sample data. Nothing you type is saved or sent.',rgC:'Create demo account',
+ pyN:'Payment',pyT:'Payment method',pyS:'Check the card on file for this demo.',debit:'DEBIT',pySec:'Card on file',method:'Method',methodV:'Debit card •••• 1811',pyNote:'No charge is made during the demo.',pyC:'Confirm demo card',
+ wd:'Withdrawal',amT:'How much do you need?',amS:'Choose the cash amount you want to pick up.',sumT:'Pickup at a partner location',sumS:'Choose an amount to see the location.',avail:'Available amounts',
+ w20:'Twenty dollars',w50:'Fifty dollars',w100:'One hundred dollars',usd:'Amounts in US dollars (USD).',
+ rvT:'Review the amount',rvS:'You can change the amount before you continue.',rvL:'WITHDRAWAL AMOUNT',rvP:'Where do I pick it up?',rvPd:'The partner location shows on the next step.',rvC:'Confirm amount',prevA:'Lower amount',nextA:'Higher amount',
+ loN:'Pickup location',loT:'Find a location',loS:'These partners can pay out your withdrawal.',mapTag:'ILLUSTRATIVE MAP',near:(n)=>`Location ${n} of 3 nearby. Tap a pin or the card to switch.`,amount:'Withdrawal amount',loC:'See route',
+ roN:'Route',roT:'Plan your trip',roS:'Choose how to get to the partner location.',roSec:'To the partner location',car:'Car',walk:'Walk',mover:'Metromover',min:'min',roC:'I’ve arrived',
+ qrN:'Pickup',qrT:'Show the QR code',qrS:'Show this code to the cashier at the partner location.',qrId:'WITHDRAWAL',qrNote:'Demo code · refreshes in',qrC:'Enter confirmation code',
+ cdN:'Confirmation',cdT:'Enter the code',cdS:'Use the six digits to complete your withdrawal.',cdHint:'Demo code: 123456',cdErr:'That code doesn’t match. Try 123456.',clear:'Clear',cdC:'Confirm withdrawal',cdLabel:'Six-digit confirmation code',
+ rcN:'Receipt',rcT:'Withdrawal complete',rcS:'Your demo receipt is ready.',rcL:'AMOUNT PICKED UP',loc:'Location',ref:'Reference',date:'Date',status:'Status',done:'Completed',rcC:'Make another withdrawal',
+ backL:'Back',langL:'Language',you:'Your approximate position',mapL:'Illustrative map of Brickell and Downtown Miami',
+ river:'MIAMI RIVER',bay:'BISCAYNE BAY',key:'BRICKELL KEY',dt:'DOWNTOWN'},
+es:{code:'ES',demo:'DEMO',tag:'RETIRO DE EFECTIVO · MIAMI',hero:'Efectivo<br>en mano.',heroS:'Encuentra un punto aliado cerca de ti.',
+ siT:'Entra a tu cuenta',siS:'Explora el retiro con los datos de prueba.',email:'Correo',pass:'Contraseña',enter:'Entrar a la demo',create:'Crear cuenta',
+ rgN:'Crear cuenta',rgT:'Crea tu cuenta',rgS:'Revisa los datos de ejemplo para continuar.',name:'Nombre completo',phone:'Celular',rgNote:'Datos de ejemplo. Nada de lo que escribas se guarda ni se envía.',rgC:'Crear cuenta de prueba',
+ pyN:'Pago',pyT:'Método de pago',pyS:'Revisa la tarjeta registrada en esta demo.',debit:'DÉBITO',pySec:'Tarjeta registrada',method:'Método',methodV:'Tarjeta de débito •••• 1811',pyNote:'No se hace ningún cobro durante la demo.',pyC:'Confirmar tarjeta de prueba',
+ wd:'Retiro',amT:'¿Cuánto necesitas?',amS:'Elige el monto en efectivo que quieres retirar.',sumT:'Retiro en punto aliado',sumS:'Elige un monto para ver el punto.',avail:'Montos disponibles',
+ w20:'Veinte dólares',w50:'Cincuenta dólares',w100:'Cien dólares',usd:'Montos en dólares (USD).',
+ rvT:'Revisa el monto',rvS:'Puedes cambiar el monto antes de continuar.',rvL:'MONTO DEL RETIRO',rvP:'¿Dónde lo retiro?',rvPd:'El punto aliado aparece en el siguiente paso.',rvC:'Confirmar monto',prevA:'Monto menor',nextA:'Monto mayor',
+ loN:'Punto de retiro',loT:'Encuentra un punto',loS:'Estos aliados pueden entregar tu retiro.',mapTag:'MAPA ILUSTRATIVO',near:(n)=>`Punto ${n} de 3 cerca de ti. Toca un pin o la tarjeta para cambiar.`,amount:'Monto del retiro',loC:'Ver ruta',
+ roN:'Ruta',roT:'Planea tu trayecto',roS:'Elige cómo llegar al punto aliado.',roSec:'Hasta el punto aliado',car:'Auto',walk:'A pie',mover:'Metromover',min:'min',roC:'Ya llegué',
+ qrN:'Retiro',qrT:'Muestra el código QR',qrS:'Muestra este código al cajero en el punto aliado.',qrId:'RETIRO',qrNote:'Código de prueba · se renueva en',qrC:'Ingresar código de confirmación',
+ cdN:'Confirmación',cdT:'Ingresa el código',cdS:'Usa los seis dígitos para completar tu retiro.',cdHint:'Código de prueba: 123456',cdErr:'Ese código no coincide. Prueba 123456.',clear:'Borrar',cdC:'Confirmar retiro',cdLabel:'Código de confirmación de seis dígitos',
+ rcN:'Comprobante',rcT:'Retiro completado',rcS:'Tu comprobante de prueba está listo.',rcL:'MONTO RETIRADO',loc:'Punto',ref:'Referencia',date:'Fecha',status:'Estado',done:'Completado',rcC:'Hacer otro retiro',
+ backL:'Volver',langL:'Idioma',you:'Tu posición aproximada',mapL:'Mapa ilustrativo de Brickell y Downtown Miami',
+ river:'RÍO MIAMI',bay:'BAHÍA BISCAYNE',key:'BRICKELL KEY',dt:'DOWNTOWN'},
+pt:{code:'PT',demo:'DEMO',tag:'SAQUE EM DINHEIRO · MIAMI',hero:'Dinheiro<br>em mãos.',heroS:'Encontre um ponto parceiro perto de você.',
+ siT:'Acesse sua conta',siS:'Explore o saque com os dados de teste.',email:'E-mail',pass:'Senha',enter:'Entrar na demonstração',create:'Criar conta',
+ rgN:'Criar conta',rgT:'Crie sua conta',rgS:'Confira os dados de exemplo para continuar.',name:'Nome completo',phone:'Celular',rgNote:'Dados de exemplo. Nada do que você digitar é salvo ou enviado.',rgC:'Criar conta de teste',
+ pyN:'Pagamento',pyT:'Forma de pagamento',pyS:'Confira o cartão cadastrado na demonstração.',debit:'DÉBITO',pySec:'Cartão cadastrado',method:'Método',methodV:'Cartão de débito •••• 1811',pyNote:'Nenhuma cobrança é feita durante a demonstração.',pyC:'Confirmar cartão de teste',
+ wd:'Saque',amT:'Quanto você precisa?',amS:'Escolha o valor em dinheiro que deseja retirar.',sumT:'Retirada em ponto parceiro',sumS:'Escolha o valor para ver o ponto.',avail:'Valores disponíveis',
+ w20:'Vinte dólares',w50:'Cinquenta dólares',w100:'Cem dólares',usd:'Valores em dólares (USD).',
+ rvT:'Revise o valor',rvS:'Você pode alterar o valor antes de continuar.',rvL:'VALOR DO SAQUE',rvP:'Onde vou retirar?',rvPd:'O ponto parceiro aparece na próxima etapa.',rvC:'Confirmar valor',prevA:'Valor menor',nextA:'Valor maior',
+ loN:'Local de retirada',loT:'Encontre um ponto',loS:'Estes parceiros podem pagar o seu saque.',mapTag:'MAPA ILUSTRATIVO',near:(n)=>`Ponto ${n} de 3 por perto. Toque em um pin ou no cartão para trocar.`,amount:'Valor do saque',loC:'Ver rota',
+ roN:'Rota',roT:'Planeje seu trajeto',roS:'Escolha como chegar ao ponto parceiro.',roSec:'Até o ponto parceiro',car:'Carro',walk:'A pé',mover:'Metromover',min:'min',roC:'Cheguei ao ponto',
+ qrN:'Retirada',qrT:'Mostre o QR Code',qrS:'Mostre este código ao caixa no ponto parceiro.',qrId:'SAQUE',qrNote:'Código de teste · renova em',qrC:'Digitar código de confirmação',
+ cdN:'Confirmação',cdT:'Digite o código',cdS:'Use os seis dígitos para concluir seu saque.',cdHint:'Código de teste: 123456',cdErr:'Esse código não confere. Tente 123456.',clear:'Limpar',cdC:'Confirmar saque',cdLabel:'Código de confirmação de seis dígitos',
+ rcN:'Comprovante',rcT:'Saque concluído',rcS:'Seu comprovante de teste está pronto.',rcL:'VALOR RETIRADO',loc:'Local',ref:'Referência',date:'Data',status:'Status',done:'Concluído',rcC:'Fazer outro saque',
+ backL:'Voltar',langL:'Idioma',you:'Sua posição aproximada',mapL:'Mapa ilustrativo de Brickell e Downtown Miami',
+ river:'RIO MIAMI',bay:'BAÍA DE BISCAYNE',key:'BRICKELL KEY',dt:'DOWNTOWN'}};
+
+/* Partner locations are invented for this demo; streets and neighborhoods are real. */
+const PTS=[
+ {n:'Brickell Corner Market',a:'S Miami Ave & SW 10th St, Brickell',x:166,y:150,mi:'0.3 mi',t:{car:3,walk:6,mover:5},r:'M108 222L117 150L166 150'},
+ {n:'Farmacia Ocho',a:'SW 8th St & SW 2nd Ave, Brickell',x:75,y:108,mi:'0.6 mi',t:{car:5,walk:11,mover:9},r:'M108 222L123 108L75 108'},
+ {n:'Bayfront Sundries',a:'Biscayne Blvd & SE 1st St, Downtown',x:236,y:18,mi:'1.0 mi',t:{car:8,walk:19,mover:10},r:'M108 222L117 150L166 150L181 40L183 18L236 18'}];
+const AM=[20,50,100],REF='MR-0305',DEMO='123456',ORDER=['signin','register','payment','amount','review','location','route','qr','code','receipt'];
+const STEP={amount:1,review:1,location:2,route:2,qr:3,code:3,receipt:4};
+const q=new URLSearchParams(location.search);
+const S={lang:['en','es','pt'].includes(q.get('lang'))?q.get('lang'):(/^(es|pt)/.exec(navigator.language||'')||['en'])[0],
+ screen:'signin',hist:[],amount:AM.includes(+q.get('amount'))?+q.get('amount'):50,pt:0,mode:'walk',code:'',bad:false,name:'Alex Santos',email:'demo@moneyrescue.app',phone:'(305) 555-0142',when:null,left:300};
+if(q.has('embed'))document.body.classList.add('embed');if(q.has('bare'))document.body.classList.add('bare');
+const view=document.getElementById('view'),t=k=>L[S.lang][k],usd=n=>'$'+n,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tick=null;
+
+function bar(title){const st=STEP[S.screen];return `<div class="bar"><button class="back" data-a="back" aria-label="${t('backL')}">${ic('back')}</button><h2>${title}</h2><button class="lang" data-a="lang" aria-label="${t('langL')}">${ic('globe')}${t('code')}</button></div>${st?`<div class="prog" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${st}">${[1,2,3,4].map(n=>`<i class="${n<=st?'on':''}"></i>`).join('')}</div>`:''}`}
+const foot=(label,a,dis)=>`<div class="foot"><button class="btn" data-a="${a}" data-primary ${dis?'disabled':''}>${label}</button></div>`;
+const field=(k,id,val,type='text',ac='off')=>`<label class="field"><span>${t(k)}</span><input id="${id}" type="${type}" value="${esc(val)}" autocomplete="${ac}" spellcheck="false"></label>`;
+const valRow=()=>`<div class="row val">${ic('wallet')}<span>${t('amount')}</span><strong>${usd(S.amount)}</strong></div>`;
+
+function map(route){const p=PTS[S.pt];
+ return `<div class="map"><svg class="m" viewBox="0 0 342 274" role="group" aria-label="${t('mapL')}">
+ <rect width="342" height="274" fill="#EEF2F7"/>
+ <path d="M258 0C250 30 246 62 256 100S276 190 292 274H342V0Z" fill="#C4E4F6"/>
+ <path d="M-6 80C60 72 108 34 170 39S236 44 262 34" fill="none" stroke="#C4E4F6" stroke-width="17" stroke-linecap="round"/>
+ <path d="M300 62C316 64 326 84 322 108S304 138 292 128S284 60 300 62Z" fill="#EEF2F7"/><circle cx="306" cy="112" r="9" fill="#CFE8D2"/>
+ <rect x="150" y="208" width="34" height="27" rx="7" fill="#CFE8D2" transform="rotate(-7 167 221)"/><rect x="262" y="2" width="16" height="30" rx="6" fill="#CFE8D2" transform="rotate(8 270 17)"/><rect x="26" y="160" width="26" height="22" rx="6" fill="#CFE8D2"/>
+ <g stroke="#fff" stroke-linecap="round" fill="none">
+  <path d="M-4 18H250M-4 108H246M-4 150H258M-4 200H270M-4 246H282" stroke-width="5.5"/><path d="M-4 88H240M-4 128H250M-4 174H262M-4 224H276" stroke-width="2.5"/>
+  <path d="M236 -4L230 48L198 278M184 -4L180 45L150 278M132 -4L130 55L100 278M82 -4L80 65L55 278" stroke-width="6"/><path d="M34 -4L30 70L8 278M210 60L176 278" stroke-width="2.5"/>
+ </g>
+ <path d="M158 -4L156 50L126 278" fill="none" stroke="#9FB2CC" stroke-width="1.6" stroke-dasharray="5 4"/>
+ <text class="w" x="20" y="71" transform="rotate(-9 20 71)">${t('river')}</text><text class="w" x="288" y="200" transform="rotate(78 288 200)">${t('bay')}</text>
+ <text x="291" y="92">${t('key')}</text><text x="189" y="31">${t('dt')}</text><text x="12" y="105">SW 8TH ST</text><text x="212" y="196" transform="rotate(81 212 196)">BRICKELL AVE</text>
+ ${route?`<path class="route ${S.mode}" pathLength="1" d="${p.r}" ${S.mode==='mover'?'style="stroke-dasharray:1;"':''}/>`:''}
+ <g><title>${t('you')}</title><circle cx="108" cy="222" r="17" fill="#194DED" opacity=".16"/><circle cx="108" cy="222" r="9" fill="#194DED" stroke="#fff" stroke-width="3"/></g>
+ ${PTS.map((o,i)=>{const on=i===S.pt;return `<g class="pinb" data-a="pt" data-v="${i}" role="button" tabindex="0" aria-label="${esc(o.n)}" aria-pressed="${on}"><circle class="halo" cx="${o.x}" cy="${o.y}" r="${on?21:15}" fill="${on?'#0D1D3D':'#fff'}" opacity="${on?.16:.9}"/><circle cx="${o.x}" cy="${o.y}" r="${on?17:11}" fill="${on?'#0D1D3D':'#fff'}" stroke="${on?'#fff':'#194DED'}" stroke-width="${on?2.5:2}"/><g transform="translate(${o.x-(on?9:6.5)} ${o.y-(on?9:6.5)}) scale(${on?.75:.54})" fill="none" stroke="${on?'#fff':'#194DED'}" stroke-width="${on?1.9:2.3}" stroke-linecap="round" stroke-linejoin="round">${I.store}</g></g>`}).join('')}
+ </svg><span class="tag">${t('mapTag')}</span></div>`}
+
+const SC={
+signin:()=>`<div class="brand"><span class="mk">${ic('wallet')}</span><b>Money Rescue</b><span class="pill">${t('demo')}</span></div>
+ <div class="body signin"><div class="hero"><i class="ring" style="left:129px;top:-72px;width:305px;height:305px"></i><i class="ring" style="left:164px;top:-38px;width:253px;height:253px"></i><i class="ring" style="left:200px;top:-4px;width:184px;height:184px"></i><i class="dot" style="left:151px;top:47px;width:7px;height:7px"></i><i class="dot" style="left:292px;top:158px;width:5px;height:5px"></i>
+ <img src="__HERO__" alt="" width="163" height="122"><small>${t('tag')}</small><strong>${t('hero')}</strong><p>${t('heroS')}</p></div>
+ <h1>${t('siT')}</h1><p class="sub">${t('siS')}</p>${field('email','f-email',S.email,'email','email')}${field('pass','f-pass','rescue-demo','password','off')}</div>
+ <div class="foot"><button class="btn" data-a="enter" data-primary>${t('enter')}</button><button class="link" data-a="register">${t('create')}</button>
+ <div class="langs" role="group" aria-label="${t('langL')}">${[['en','English'],['es','Español'],['pt','Português']].map(([c,n])=>`<button data-a="setlang" data-v="${c}" aria-pressed="${S.lang===c}" lang="${c}">${n}</button>`).join('')}</div></div>`,
+register:()=>`${bar(t('rgN'))}<div class="body"><h1>${t('rgT')}</h1><p class="sub">${t('rgS')}</p>
+ ${field('name','f-name',S.name,'text','name')}${field('phone','f-phone',S.phone,'tel','tel')}${field('email','f-email',S.email,'email','email')}${field('pass','f-pass','rescue-demo','password','off')}
+ <div class="note">${ic('shield')}<span>${t('rgNote')}</span></div></div>${foot(t('rgC'),'toPayment')}`,
+payment:()=>`${bar(t('pyN'))}<div class="body"><h1>${t('pyT')}</h1><p class="sub">${t('pyS')}</p>
+ <div class="card"><i class="c c1"></i><i class="c c2"></i>${ic('card')}<div class="t">${t('debit')}</div><div class="n">••••  ••••  ••••  1811</div><div class="h">${esc(S.name)}</div></div>
+ <div class="sec">${t('pySec')}</div><div class="field" style="margin:0"><span>${t('method')}</span><div style="font-weight:600;padding-top:4px">${t('methodV')}</div></div>
+ <div class="note">${ic('shield')}<span>${t('pyNote')}</span></div></div>${foot(t('pyC'),'toAmount')}`,
+amount:()=>`${bar(t('wd'))}<div class="body"><h1>${t('amT')}</h1><p class="sub">${t('amS')}</p>
+ <div class="sum"><span class="ic">${ic('wallet')}</span><span><b>${t('sumT')}</b><span>${t('sumS')}</span></span></div>
+ <div class="sec">${t('avail')}</div>${AM.map(a=>`<button class="amt" data-a="pick" data-v="${a}"><span class="v v${a}">${usd(a)}</span><span class="d">${t('w'+a)}</span>${ic('next')}</button>`).join('')}
+ <div class="fine">${ic('info')}${t('usd')}</div></div>`,
+review:()=>`${bar(t('wd'))}<div class="body"><h1>${t('rvT')}</h1><p class="sub">${t('rvS')}</p>
+ <div class="rev a${S.amount}" id="rev" aria-live="polite"><i class="ring" style="left:223px;top:-48px;width:183px;height:183px"></i><i class="ring" style="left:-81px;top:147px;width:174px;height:174px"></i>
+ <small>${t('rvL')}</small><strong id="revV">${usd(S.amount)}</strong><em id="revW">${t('w'+S.amount)}</em>
+ <div class="dots" id="revD">${AM.map(a=>`<i class="${a===S.amount?'on':''}"></i>`).join('')}</div>
+ <button class="ar l" data-a="amt" data-v="-1" aria-label="${t('prevA')}">${ic('prev')}</button><button class="ar r" data-a="amt" data-v="1" aria-label="${t('nextA')}">${ic('next')}</button></div>
+ <div class="panel">${ic('pin')}<span><b>${t('rvP')}</b><span>${t('rvPd')}</span></span></div></div>${foot(t('rvC'),'toLocation')}`,
+location:()=>{const p=PTS[S.pt];return `${bar(t('loN'))}<div class="body"><h1>${t('loT')}</h1><p class="sub" style="margin-bottom:14px">${t('loS')}</p>${map(false)}
+ <button class="row" data-a="ptnext"><span class="ic">${ic('store')}</span><span class="g"><b>${p.n}</b><span>${p.a}</span></span>${ic('next')}</button>
+ <p class="hint">${t('near')(S.pt+1)}</p>${valRow()}</div>${foot(t('loC'),'toRoute')}`},
+route:()=>{const p=PTS[S.pt];return `${bar(t('roN'))}<div class="body"><h1>${t('roT')}</h1><p class="sub" style="margin-bottom:14px">${t('roS')}</p>${map(true)}
+ <div class="sec" style="margin:16px 0 10px">${t('roSec')}</div><div class="time" aria-live="polite">${ic('clock')}<b>${t(S.mode)} · ${p.t[S.mode]} ${t('min')}</b><span>${p.mi}</span></div>
+ <div class="modes">${[['car','car'],['walk','walk'],['mover','train']].map(([m,i])=>`<button data-a="mode" data-v="${m}" aria-pressed="${S.mode===m}">${ic(i)}<b>${t(m)}</b><span>${p.t[m]} ${t('min')}</span></button>`).join('')}</div></div>${foot(t('roC'),'toQr')}`},
+qr:()=>`${bar(t('qrN'))}<div class="body"><h1>${t('qrT')}</h1><p class="sub">${t('qrS')}</p>${valRow().replace('class="row val"','class="row val" style="margin-top:0"')}
+ <div class="qr"><div class="box"><svg viewBox="0 0 __QRN__ __QRN__" role="img" aria-label="QR ${REF}" shape-rendering="crispEdges"><path fill="#0D1D3D" d="__QR__"/></svg></div><b>${t('qrId')} ${REF}</b><span>${t('qrNote')} <span id="left" style="display:inline;margin:0">${mmss()}</span></span></div>
+ <div class="at">${ic('store')}${PTS[S.pt].n}</div></div>${foot(t('qrC'),'toCode')}`,
+code:()=>`${bar(t('cdN'))}<div class="body"><h1>${t('cdT')}</h1><p class="sub" style="margin-bottom:34px">${t('cdS')}</p>
+ <div class="codef${S.bad?' bad':''}" id="codef" role="img" aria-label="${t('cdLabel')}: ${S.code.length}/6">${[0,1,2,3,4,5].map(i=>`<i class="${S.code[i]?'f':i===S.code.length?'cur':''}">${S.code[i]||''}</i>`).join('')}</div>
+ <p class="msg${S.bad?' bad':''}" id="msg" role="status">${S.bad?t('cdErr'):t('cdHint')}</p>
+ <div class="keys">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-a="key" data-v="${d}">${d}</button>`).join('')}<button class="sp" tabindex="-1" aria-hidden="true"></button><button data-a="key" data-v="0">0</button><button class="clr" data-a="clear">${t('clear')}</button></div></div>${foot(t('cdC'),'confirm',S.code.length<6)}`,
+receipt:()=>`${bar(t('rcN'))}<div class="body"><div class="okc">${ic('check')}</div><h1>${t('rcT')}</h1><p class="sub" style="margin-bottom:28px">${t('rcS')}</p>
+ <div class="total"><strong>${usd(S.amount)}</strong><small>${t('rcL')}</small></div>
+ <div class="det"><div><span>${t('loc')}</span><b>${PTS[S.pt].n}</b></div><div><span>${t('ref')}</span><b>${REF}</b></div><div><span>${t('date')}</span><b>${fmtDate()}</b></div><div><span>${t('status')}</span><b>${t('done')}</b></div></div></div>${foot(t('rcC'),'restart')}`};
+
+function mmss(){return String(Math.floor(S.left/60)).padStart(2,'0')+':'+String(S.left%60).padStart(2,'0')}
+function fmtDate(){const d=S.when||new Date();try{return new Intl.DateTimeFormat({en:'en-US',es:'es-US',pt:'pt-BR'}[S.lang],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).format(d)+' ET'}catch(e){return d.toLocaleString()}}
+
+function render(dir){
+ document.documentElement.lang=S.lang;clearInterval(tick);
+ view.className='view'+(dir?' '+dir:'');view.innerHTML=SC[S.screen]();
+ if(S.screen==='qr'){tick=setInterval(()=>{S.left=S.left>0?S.left-1:300;const e=document.getElementById('left');if(e)e.textContent=mmss()},1000)}
+ if(S.screen==='review')swipe();
+ try{parent!==window&&parent.postMessage({mr:'screen',v:S.screen,lang:S.lang},'*')}catch(e){}
+}
+function go(s,keep){if(!keep)S.hist.push(S.screen);S.screen=s;render('fwd')}
+function back(){if(S.screen==='receipt')return act('restart');const p=S.hist.pop();if(!p)return;S.screen=p;render('bck')}
+function grab(){for(const[k,id]of[['name','f-name'],['email','f-email'],['phone','f-phone']]){const e=document.getElementById(id);if(e&&e.value.trim())S[k]=e.value.trim()}}
+function validEmail(){const e=document.getElementById('f-email');if(!e)return true;const ok=/^\S+@\S+\.\S+$/.test(e.value.trim());e.closest('.field').classList.toggle('bad',!ok);if(!ok)e.focus();return ok}
+function setAmount(i){i=Math.max(0,Math.min(2,i));if(AM[i]===S.amount)return;S.amount=AM[i];const r=document.getElementById('rev');if(!r)return;
+ r.className='rev a'+S.amount;const v=document.getElementById('revV');v.textContent=usd(S.amount);v.classList.remove('pop');void v.offsetWidth;v.classList.add('pop');
+ document.getElementById('revW').textContent=t('w'+S.amount);[...document.getElementById('revD').children].forEach((d,k)=>d.classList.toggle('on',k===i))}
+function swipe(){const r=document.getElementById('rev');let x0=null;r.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))x0=e.clientX});
+ r.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>36)setAmount(AM.indexOf(S.amount)+(dx<0?1:-1))});r.addEventListener('pointercancel',()=>x0=null)}
+function key(d){if(S.code.length>=6)return;S.code+=d;S.bad=false;render()}
+function confirmCode(){if(S.code.length<6)return;if(S.code===DEMO){S.when=new Date();S.code='';S.hist=[];go('receipt',true)}else{S.bad=true;S.code='';render()}}
+
+function act(a,v){switch(a){
+ case'back':return back();
+ case'lang':S.lang={en:'es',es:'pt',pt:'en'}[S.lang];grab();return render();
+ case'setlang':S.lang=v;grab();return render();
+ case'enter':if(!validEmail())return;grab();return go('amount');
+ case'register':grab();return go('register');
+ case'toPayment':if(!validEmail())return;grab();return go('payment');
+ case'toAmount':return go('amount');
+ case'pick':S.amount=+v;return go('review');
+ case'amt':return setAmount(AM.indexOf(S.amount)+(+v));
+ case'toLocation':return go('location');
+ case'pt':S.pt=+v;return render();
+ case'ptnext':S.pt=(S.pt+1)%PTS.length;return render();
+ case'toRoute':return go('route');
+ case'mode':S.mode=v;return render();
+ case'toQr':S.left=300;return go('qr');
+ case'toCode':S.code='';S.bad=false;return go('code');
+ case'key':return key(v);
+ case'clear':S.code='';S.bad=false;return render();
+ case'confirm':return confirmCode();
+ case'restart':S.hist=['signin'];S.screen='amount';S.code='';S.bad=false;return render('bck');}}
+view.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset.v)});
+document.addEventListener('keydown',e=>{
+ const pin=e.target.closest&&e.target.closest('.pinb');if(pin&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return act('pt',pin.dataset.v)}
+ if(S.screen==='code'){if(/^\d$/.test(e.key))return key(e.key);if(e.key==='Backspace'){S.code=S.code.slice(0,-1);S.bad=false;return render()}}
+ if(S.screen==='review'&&e.key==='ArrowLeft')return act('amt',-1);if(S.screen==='review'&&e.key==='ArrowRight')return act('amt',1);
+ if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){const p=view.querySelector('[data-primary]');if(p&&!p.disabled){e.preventDefault();p.click()}}
+ if(e.key==='Escape')back()});
+/* A parent page (the case study) can drive the app: postMessage({mr:'go',v:'route'}) or ({mr:'lang',v:'pt'}) */
+function jump(s){if(!ORDER.includes(s))return;S.hist=ORDER.slice(0,ORDER.indexOf(s)).filter(x=>s==='register'||s==='payment'||!['register','payment'].includes(x));S.code=s==='code'?S.code:'';S.bad=false;if(s==='receipt'){S.when=new Date();S.hist=[]}S.left=300;S.screen=s;render('fwd')}
+addEventListener('message',e=>{const d=e.data||{};if(d.mr==='go')jump(d.v);if(d.mr==='lang'&&L[d.v]){S.lang=d.v;render()}if(d.mr==='amount'&&AM.includes(+d.v)){S.amount=+d.v;render()}});
+window.MR={go:jump,state:S};
+if(ORDER.includes(q.get('screen'))){if(q.get('pt'))S.pt=Math.min(2,Math.max(0,+q.get('pt')||0));if(q.get('mode')in{car:1,walk:1,mover:1})S.mode=q.get('mode');if(q.get('code'))S.code=q.get('code').replace(/\D/g,'').slice(0,6);jump(q.get('screen'));view.className='view'}else render();
+</script>
+</body>
+</html>
