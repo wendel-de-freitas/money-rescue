@@ -11,7 +11,7 @@ C = {
 'lede': ['A cash pickup app for Miami. Choose $20, $50 or $100, walk to a partner store in Brickell, show a QR code and leave with cash in hand. Ten screens, taken from wireframe to working prototype.',
          'Una app de retiro de efectivo para Miami. Elige $20, $50 o $100, camina a un comercio aliado en Brickell, muestra un código QR y sal con efectivo en mano. Diez pantallas, del wireframe al prototipo funcional.',
          'Um app de saque em dinheiro para Miami. Escolha $20, $50 ou $100, vá até um comércio parceiro em Brickell, mostre um QR Code e saia com dinheiro em mãos. Dez telas, do wireframe ao protótipo funcional.'],
-'b1': ['Try the prototype ↓', 'Prueba el prototipo ↓', 'Teste o protótipo ↓'], 'b2': ['Open full screen ↗', 'Pantalla completa ↗', 'Tela cheia ↗'], 'b3': ['View the code ↗', 'Ver el código ↗', 'Ver o código ↗'],
+'b1': ['Try the prototype ↓', 'Prueba el prototipo ↓', 'Teste o protótipo ↓'], 'b2': ['Full screen', 'Pantalla completa', 'Tela cheia'], 'open': ['Open the live prototype', 'Abrir el prototipo en vivo', 'Abrir o protótipo ao vivo'], 'ovt': ['Money Rescue · live prototype', 'Money Rescue · prototipo en vivo', 'Money Rescue · protótipo ao vivo'], 'close': ['Close ✕', 'Cerrar ✕', 'Fechar ✕'], 'b3': ['View the code ↗', 'Ver el código ↗', 'Ver o código ↗'],
 'f1': ['Screens in the flow', 'Pantallas en el flujo', 'Telas no fluxo'], 'f2': ['Amounts, no keypad math', 'Montos, sin cuentas', 'Valores, sem contas'], 'f3': ['Languages', 'Idiomas', 'Idiomas'], 'f4': ['File, no build step', 'Archivo, sin compilación', 'Arquivo, sem build'],
 'pe': ['The problem', 'El problema', 'O problema'], 'ph': ['Needing cash should not mean hunting for an ATM.', 'Necesitar efectivo no debería ser buscar un cajero.', 'Precisar de dinheiro não deveria ser caçar um caixa eletrônico.'],
 'p1': ['Cash still settles the small moments: a tip, a valet, a market stall, a friend who does not use the same payment app. When you need it, the nearest machine is often out of network, out of service or a long walk in the wrong direction.',
@@ -160,7 +160,12 @@ header .wrap{{display:flex;align-items:center;gap:22px;min-height:64px}}
 .logo{{font:800 22px Syne,sans-serif;text-decoration:none;letter-spacing:-.02em}}.logo span{{color:var(--lime)}}
 nav{{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap;align-items:center}}nav a{{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--mute)}}nav a:hover,nav a[aria-current]{{color:var(--ink)}}
 .cta{{background:var(--lime);color:#080808!important;padding:10px 16px;border-radius:6px;font:600 13px Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important}}
-.lg{{display:flex;border:1px solid #333;border-radius:6px;overflow:hidden}}.lg button{{background:none;border:0;padding:7px 9px;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--mute)}}.lg button[aria-pressed=true]{{background:var(--ink);color:#080808}}
+.ov{{position:fixed;inset:0;z-index:60;background:rgba(4,2,10,.9);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center}}.ov[hidden]{{display:none}}
+.ovbar{{width:100%;max-width:430px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}}
+.ovbar button{{border:1px solid #3a3a3a;border-radius:6px;background:none;padding:8px 12px;font:600 13px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink)}}.ovbar button:hover{{border-color:var(--lime);color:var(--lime)}}
+.ov iframe{{flex:1;min-height:0;width:100%;max-width:430px;border:0;background:#0F0724}}
+@media(min-width:560px){{.ov iframe{{max-height:880px;border-radius:36px;border:1px solid #4A2C8F;margin-bottom:18px;box-shadow:0 30px 120px rgba(255,46,151,.3)}}}}
+.mopen{{display:none;margin-top:20px;width:100%;text-align:center}}
 .eyebrow{{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);margin:0 0 10px}}
 h1{{font:800 clamp(38px,10vw,84px)/1 Syne,sans-serif;letter-spacing:-.03em;margin:14px 0 20px;text-wrap:balance}}h1 em{{font-style:normal;color:var(--lime)}}
 h2{{font:700 clamp(26px,3.6vw,38px)/1.1 Syne,sans-serif;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}}
@@ -196,18 +201,18 @@ section{{padding:64px 0;border-top:1px solid var(--line)}}
 .sw{{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}}.sw div{{width:92px}}.sw i{{display:block;height:56px;border-radius:8px;border:1px solid #2a2a2a}}.sw span{{font:500 11px 'JetBrains Mono',monospace;color:var(--mute);display:block;margin-top:6px}}
 .tags{{display:flex;flex-wrap:wrap;gap:8px}}.tags span{{font:500 12px 'JetBrains Mono',monospace;border:1px solid #333;border-radius:999px;padding:7px 12px;color:#c9c9c3}}
 footer{{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--mute);font-size:14px}}footer .wrap{{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}}
-@media(max-width:980px){{.play{{grid-template-columns:1fr}}.device{{margin:0 auto}}.gal{{grid-template-columns:1fr}}.stage{{max-width:340px;margin:0 auto}}.list{{grid-template-columns:1fr 1fr}}}}
-@media(max-width:820px){{.two{{grid-template-columns:1fr;gap:20px}}.facts{{grid-template-columns:repeat(2,minmax(0,1fr))}}.list{{grid-template-columns:1fr}}nav a:not(.cta){{display:none}}.hero{{padding:44px 0 28px}}section{{padding:44px 0}}.thumbs{{gap:8px}}.boards a{{height:220px}}}}
-@media(max-width:450px){{.device{{width:100%;height:auto;padding:0;background:none;box-shadow:none}}.device iframe{{width:100%;height:760px;border-radius:28px;border:1px solid #2a2a2a}}nav .cta{{display:none}}}}
+@media(max-width:979px){{.play{{grid-template-columns:1fr}}.device{{display:none}}.mopen{{display:block}}#full{{display:none}}.gal{{grid-template-columns:1fr}}.stage{{max-width:340px;margin:0 auto}}.list{{grid-template-columns:1fr 1fr}}}}
+@media(max-width:820px){{.two{{grid-template-columns:1fr;gap:20px}}.facts{{grid-template-columns:repeat(2,minmax(0,1fr))}}.list{{grid-template-columns:1fr}}.hide-m{{display:none}}.hero{{padding:44px 0 28px}}section{{padding:44px 0}}.thumbs{{gap:8px}}.boards a{{height:220px}}}}
+@media(max-width:450px){{nav .cta{{padding:9px 12px}}}}
 </style></head><body>
-<header><div class="wrap"><a class="logo" href="/">W<span>F</span></a><nav><a href="/" data-k="n1">{e('n1')}</a><a href="/services" data-k="n2">{e('n2')}</a><a href="/cases" aria-current="page" data-k="n3">{e('n3')}</a><a href="/about" data-k="n4">{e('n4')}</a><a href="/contact" data-k="n5">{e('n5')}</a><div class="lg" role="group" aria-label="Language"><button data-l="0" aria-pressed="true">EN</button><button data-l="1" aria-pressed="false">ES</button><button data-l="2" aria-pressed="false">PT</button></div><a class="cta" href="/contact" data-k="n6">{e('n6')}</a></nav></div></header>
+<header><div class="wrap"><a class="logo" href="/">W<span>F</span></a><nav><a class="hide-m" href="/">Home</a><a class="hide-m" href="/services">Services</a><a href="/cases" aria-current="page">Cases</a><a class="hide-m" href="/about">About</a><a class="cta" href="/contact">Get Free Audit →</a></nav></div></header>
 <main>
 <div class="wrap hero">
 <a class="back" href="/cases" data-k="back">{e('back')}</a>
 <p class="eyebrow" style="margin-top:28px" data-k="eyebrow">{e('eyebrow')}</p>
 <h1>Money <em>Rescue</em></h1>
 <p class="lede" data-k="lede">{e('lede')}</p>
-<div class="btns"><a class="btn p" href="#try" data-k="b1">{e('b1')}</a><a class="btn" href="/money-rescue/app/" target="_blank" rel="noopener" data-k="b2">{e('b2')}</a><a class="btn" href="https://github.com/wendel-crypto/money-rescue" target="_blank" rel="noopener" data-k="b3">{e('b3')}</a></div>
+<div class="btns"><a class="btn p" href="#try" data-k="b1">{e('b1')}</a><button class="btn" id="full" data-k="b2">{e('b2')}</button><a class="btn" href="https://github.com/wendel-crypto/money-rescue" target="_blank" rel="noopener" data-k="b3">{e('b3')}</a></div>
 <div class="cover"><img src="{R}cover.jpg" alt="Money Rescue dashboard, place details, route and cashback screens" width="1600" height="1000"></div>
 <div class="facts"><div><b>14</b>{k('f1')}</div><div><b>7</b>{k('f2')}</div><div><b>3</b>{k('f3')}</div><div><b>1</b>{k('f4')}</div></div>
 </div>
@@ -217,9 +222,10 @@ footer{{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--mute);f
 {k('te','p','eyebrow')}{k('th','h2')}
 <p style="color:#c9c9c3;max-width:520px" data-k="tp">{e('tp')}</p>
 <div class="jump" id="jump">{jump}</div>
+<button class="btn p mopen" id="openm" data-k="open">{e('open')}</button>
 {k('note','p','note')}
 </div>
-<div class="device"><iframe id="app" src="/money-rescue/app/?embed&lang=en" title="Money Rescue interactive prototype" loading="lazy"></iframe></div>
+<div class="device"><iframe id="app" title="Money Rescue interactive prototype"></iframe></div>
 </div></section>
 
 <section><div class="wrap">{k('se','p','eyebrow')}{k('sh','h2')}
@@ -240,21 +246,33 @@ footer{{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--mute);f
 
 <section><div class="wrap" style="text-align:center">{k('fh','h2')}<p style="color:var(--mute);max-width:540px;margin:0 auto 24px" data-k="fp">{e('fp')}</p><a class="btn p" href="/contact" data-k="fb">{e('fb')}</a></div></section>
 </main>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="Money Rescue live prototype"><div class="ovbar"><span data-k="ovt">{e('ovt')}</span><button id="ovx" data-k="close">{e('close')}</button></div><iframe id="ovf" title="Money Rescue interactive prototype"></iframe></div>
 <footer><div class="wrap"><span>© 2026 Wendel Freitas · Miami</span><span><a href="/cases" data-k="all">{e('all')}</a> · <a href="https://linkedin.com/in/wendel-de-freitas">LinkedIn</a> · <a href="https://github.com/wendel-crypto">GitHub</a></span></div></footer>
 <script>
 const C={json.dumps(C, ensure_ascii=False)},S={json.dumps([[R + 'screens/' + n + '.jpg', t, p] for n, t, p in S], ensure_ascii=False)},LG=['en','es','pt'];
-let li=Math.max(0,LG.indexOf((new URLSearchParams(location.search).get('lang')||navigator.language||'en').slice(0,2))),cur=0;
-const img=document.getElementById('stageImg'),T=document.getElementById('capT'),P=document.getElementById('capP'),N=document.getElementById('ctr'),th=[...document.querySelectorAll('.th')],fr=document.getElementById('app');
-const send=m=>{{try{{fr.contentWindow.postMessage(m,'*')}}catch(e){{}}}};
+const APP='/money-rescue/app/?embed';
+/* Language is owned by the shared site script (/wf-site.vN.js): it keeps 'wf-lang' and sets <html lang>. This page only follows it. */
+const LI=()=>{{let l=document.documentElement.lang||'en';try{{if(!window.__wfSite)l=localStorage.getItem('wf-lang')||l}}catch(e){{}}l=l.slice(0,2);return l==='es'?1:l==='pt'?2:0}};
+let li=LI(),cur=0;
+const img=document.getElementById('stageImg'),T=document.getElementById('capT'),P=document.getElementById('capP'),N=document.getElementById('ctr'),th=[...document.querySelectorAll('.th')];
+const fr=document.getElementById('app'),ov=document.getElementById('ov'),ovf=document.getElementById('ovf'),desk=matchMedia('(min-width:980px)');
+const send=(f,m)=>{{try{{f.contentWindow.postMessage(m,'*')}}catch(e){{}}}};
 function show(i){{cur=(i+S.length)%S.length;img.src=S[cur][0];img.alt=S[cur][1][li];T.textContent=S[cur][1][li];P.textContent=S[cur][2][li];N.textContent=String(cur+1).padStart(2,'0')+' / '+S.length;th.forEach((t,k)=>{{t.classList.toggle('on',k===cur);t.setAttribute('aria-label',S[k][1][li])}})}}
-function lang(i,first){{li=i;document.documentElement.lang=LG[i];document.title=C.title[i];document.querySelectorAll('[data-k]').forEach(n=>n.textContent=C[n.dataset.k][i]);document.querySelectorAll('.lg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===i));show(cur);if(!first)send({{mr:'lang',v:LG[i]}})}}
-document.querySelectorAll('.lg button').forEach(b=>b.onclick=()=>lang(+b.dataset.l));
+function applyLang(){{li=LI();document.title=C.title[li];document.querySelectorAll('[data-k]').forEach(n=>{{const v=C[n.dataset.k][li];if(n.textContent!==v)n.textContent=v}});show(cur);[fr,ovf].forEach(f=>f.getAttribute('src')&&send(f,{{mr:'lang',v:LG[li]}}))}}
+function loadDesk(){{if(desk.matches&&!fr.getAttribute('src'))fr.src=APP+'&lang='+LG[li]}}
+function openOv(go){{if(!ovf.getAttribute('src'))ovf.src=APP+'&lang='+LG[li]+(go?'&screen='+go:'');else if(go)send(ovf,{{mr:'go',v:go}});ov.hidden=false;document.body.style.overflow='hidden';document.getElementById('ovx').focus()}}
+function closeOv(){{ov.hidden=true;document.body.style.overflow=''}}
+[fr,ovf].forEach(f=>f.addEventListener('load',()=>send(f,{{mr:'lang',v:LG[li]}})));
+document.getElementById('full').onclick=()=>openOv();document.getElementById('openm').onclick=()=>openOv();document.getElementById('ovx').onclick=closeOv;
+ov.addEventListener('click',e=>{{if(e.target===ov)closeOv()}});
 th.forEach(t=>t.onclick=()=>show(+t.dataset.i));document.getElementById('prev').onclick=()=>show(cur-1);document.getElementById('next').onclick=()=>show(cur+1);
-document.addEventListener('keydown',e=>{{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)}});
-document.querySelectorAll('#jump button').forEach(b=>b.onclick=()=>{{document.querySelectorAll('#jump button').forEach(x=>x.classList.toggle('on',x===b));send({{mr:'go',v:b.dataset.go}})}});
-S.forEach(s=>{{new Image().src=s[0]}});
-if(li)fr.src='/money-rescue/app/?embed&lang='+LG[li];lang(li,true);
+document.addEventListener('keydown',e=>{{if(!ov.hidden){{if(e.key==='Escape')closeOv();return}}if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)}});
+document.querySelectorAll('#jump button').forEach(b=>b.onclick=()=>{{document.querySelectorAll('#jump button').forEach(x=>x.classList.toggle('on',x===b));if(desk.matches){{loadDesk();send(fr,{{mr:'go',v:b.dataset.go}})}}else openOv(b.dataset.go)}});
+const io='IntersectionObserver' in window?new IntersectionObserver(e=>{{if(e.some(x=>x.isIntersecting)){{loadDesk();io.disconnect()}}}},{{rootMargin:'600px'}}):null;io?io.observe(document.getElementById('try')):loadDesk();desk.addEventListener('change',()=>{{if(desk.matches)closeOv();loadDesk()}});
+new MutationObserver(applyLang).observe(document.documentElement,{{attributes:true,attributeFilter:['lang']}});
+S.forEach(s=>{{new Image().src=s[0]}});applyLang();
 </script>
+<script src="/wf-site.v13.js" defer></script>
 </body></html>
 '''
 (root / 'site').mkdir(exist_ok=True)
